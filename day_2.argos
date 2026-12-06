@@ -1,0 +1,60 @@
+program = str_trim(read_file("./day_2.data"))
+
+get_val = (v) -> (
+    match v with
+    | "r" -> 0
+    | "o" -> 1
+    | "y" -> 2
+    | "g" -> 3
+    | "b" -> 4
+    | "v" -> 5
+    | _ -> (
+        print("invalid value")
+        -1
+    )
+)
+
+get_step = (cur, prev) -> if cur > prev then cur - prev else 6 - prev + cur 
+
+t = table_init()
+
+run_a = (i = 0, prev = 0, acc = 0) -> (
+    if i == str_len(program) then acc
+    else (
+        cur = get_val(str_slice(program, i, i + 1))
+
+        count = match table_get(t, cur) with
+            | Some(count) -> count
+            | None -> 0
+        table_set(t, cur, count + 1)
+
+        step = get_step(cur, prev)
+        run_a(i + 1, cur, acc + step)
+    )
+)
+
+print(run_a())
+
+get_best_option = (val, target, initial = true) -> (
+    if val == target and !initial then None
+    else (
+        found = match table_get(t, target) with
+         | Some(count) -> if count > 0 then (
+                 table_set(t, target, count - 1)
+                 Some(target)
+             ) else None
+         | None -> None
+
+         match found with 
+         | Some(target) -> Some(target)
+         | None -> get_best_option(val, if target == 0 then 5 else target - 1, false)
+    )
+)
+
+run_b = (i = 0, prev = 0, acc = 0) -> (
+    match get_best_option(prev, prev) with
+    | Some(cur) -> run_b(i + 1, cur, acc + get_step(cur, prev))
+    | None -> acc
+)
+
+print(run_b())

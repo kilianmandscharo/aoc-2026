@@ -1,0 +1,19 @@
+parts = str_split(str_trim(read_file("./day_1.data")), "\n")
+table = table_init()
+
+list_each(parts, (p) -> (
+    count = match table_get(table, p) with
+    | Some(count) -> count
+    | None -> 0
+    table_set(table, p, count + 1)
+))
+
+array = table_to_array(table)
+array_sort(array, (a, b) -> a.value > b.value)
+
+val_a = int_from_string(array_get(array, 0).key) * int_from_string(array_get(array, 1).key) * int_from_string(array_get(array, 2).key)
+len = array_len(array)
+val_b = int_from_string(array_get(array, len - 1).key) * int_from_string(array_get(array, len - 2).key) * int_from_string(array_get(array, len - 3).key)
+
+print(val_a)
+print(val_b)
